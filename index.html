@@ -31,12 +31,13 @@ h1{font-size:clamp(1.8rem,9vw,4rem)}
 </head>
 <body>
 <audio id="trilha" src="toupeira-turbo-theme.mp3" loop preload="auto"></audio>
+<img id="sprite-toupeira" src="toupeira-turbo-sprite-game.png" alt="" hidden>
 <canvas id="c"></canvas>
 <div id="ctl"><button id="e" aria-label="Esquerda">◀</button><button id="d" aria-label="Cavar para baixo">▼</button><button id="r" aria-label="Direita">▶</button></div>
 <div id="topo" hidden><button id="bo" aria-label="Bomba">💣</button><button id="pa" aria-label="Pausar">II</button><button id="so" aria-label="Som">♪</button></div>
 <div id="tela"><h1 id="t">Toupeira Turbo</h1><p id="m">Cave o mais fundo que puder. 🪱 recupera energia, 💎 vale pontos, 🧨 explode tudo ao redor. Pedras sem apoio tremem e caem: saia de baixo.</p><button id="b">Cavar!</button><div id="extra"></div></div>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i),N=7;
+const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i),N=7,moleSprite=$('sprite-toupeira');
 let W=360,H=600,T=50,g=[],s={c:3,l:2,vc:3,vl:2,lado:1},cam=0,energia=100,pontos=0,fundo=2,combo=0,jogando=false,part=[],treme=0,ac,rec=0;
 try{rec=+localStorage.getItem('toupeira')||0}catch(e){}
 function medir(){const k=Math.min(devicePixelRatio||1,2);W=c.clientWidth||360;H=c.clientHeight||600;c.width=W*k;c.height=H*k;x.setTransform(k,0,0,k,0,0);T=Math.min(W/N,H/9)}
@@ -166,7 +167,7 @@ function ceu(t){const gr=x.createLinearGradient(0,0,0,3*T);gr.addColorStop(0,'#3
 circ(x,T*5.8,T*.9,T*.55,'#ffe66d55');circ(x,T*5.8,T*.9,T*.38,'#ffe66d');
 for(let i=0;i<3;i++){const a=((i*170+t/60)%(N*T+100))-50,b=T*(.5+i*.45);for(const[dx,r]of[[0,.25],[.3,.34],[.62,.22]])circ(x,a+dx*T,b,r*T,'#ffffffdd')}
 for(let i=0;i<5;i++)circ(x,i*T*1.7,T*3.6,T*1.15,i%2?'#3f9d52':'#52b865')}
-function toupeira(t){const m=(s.vc+.5)*T,n=(s.vl+.55)*T,d=s.lado,u=T/100,cava=golpe>0?Math.sin(golpe*60)*6:0;
+function toupeira(t){const m=(s.vc+.5)*T,n=(s.vl+.55)*T,d=s.lado,u=T/100,cava=golpe>0?Math.sin(golpe*60)*6:0;if(D.skin===0&&moleSprite.complete&&moleSprite.naturalWidth){x.save();x.translate(m,n+Math.sin(t/250)*u*2+cava*.12);x.scale(u*d,u);x.drawImage(moleSprite,-57,-67,114,114);x.restore();return;}
 const pelo=SKINS[D.skin][2],roupa=D.skin===1?'#566a7e':D.skin===2?'#9c6d1b':'#2f6874';
 x.save();x.translate(m,n+Math.sin(t/250)*u*2);x.scale(u*d,u);
 // Corpo arredondado com luz lateral para destacar a personagem da terra.
