@@ -30,6 +30,7 @@ h1{font-size:clamp(1.8rem,9vw,4rem)}
 </style>
 </head>
 <body>
+<audio id="trilha" src="toupeira-turbo-theme.mp3" loop preload="auto"></audio>
 <canvas id="c"></canvas>
 <div id="ctl"><button id="e" aria-label="Esquerda">◀</button><button id="d" aria-label="Cavar para baixo">▼</button><button id="r" aria-label="Direita">▶</button></div>
 <div id="topo" hidden><button id="bo" aria-label="Bomba">💣</button><button id="pa" aria-label="Pausar">II</button><button id="so" aria-label="Som">♪</button></div>
@@ -65,7 +66,7 @@ if(w<.012)t='O';else if(n>20&&w<.065)t='F';else if(z===1&&w<.4)t='E';else if(z==
 return{t}}));
 if(n>15&&rnd()<.14){const a=1+Math.floor(rnd()*(N-2));g[n][a]={t:''};g[n][a+1]={t:''};bichos.push({c:a,l:n,d:1,t:0})}}return g[l]}
 function iniciar(dia){try{const AudioCtx=window.AudioContext||window.webkitAudioContext;ac=ac||new AudioCtx();ac.resume()}catch(e){}
-diario=!!dia;const hoje=new Date().toDateString();if(D.dia!==hoje){D.dia=hoje;D.recDia=0}
+diario=!!dia;trilha.currentTime=0;if(!mudo)trilha.play().catch(()=>{});const hoje=new Date().toDateString();if(D.dia!==hoje){D.dia=hoje;D.recDia=0}
 rnd=diario?semente([...hoje].reduce((a,k)=>a*31+k.charCodeAt(0)|0,7)):Math.random;
 g=[];part=[];bichos=[];chefe=null;proxChefe=100;broca=ima=colhidos=0;capacete=D.skin===1;chaves=0;gas=[];bombas=[];fragil=[];flecha={t:2.5,a:null};zonaAtual=0;s={c:3,l:2,vc:3,vl:2,lado:1};cam=0;energia=maxE();pontos=0;fundo=2;combo=0;jogando=true;pausado=false;linha(20);$('tela').hidden=true;anunciar(diario?'Desafio do dia':'Cave!')}
 function poeira(cl,l,cor,n=8){for(let i=0;i<n;i++)part.push({c:cl+.5,l:l+.5,vc:(Math.random()-.5)*5,vl:(Math.random()-.8)*5,t:.5,cor})}
@@ -95,17 +96,17 @@ if(fundo-2>=proxChefe&&!chefe){proxChefe+=100;chefe={c:3,l:l+5,hp:4,t:-1.5};anun
 if(camada(l)!==zonaAtual){zonaAtual=camada(l);anunciar(CAMADAS[zonaAtual])}
 if(gelo&&dc&&jogando){const q=s.c+dc;if(q>=0&&q<N&&!'RP'.includes(linha(l)[q].t||'_'))mover(dc,0)}}
 function plantar(){if(!jogando||pausado||D.cr<5)return;D.cr-=5;bombas.push({c:s.c,l:s.l,t:1.5});som(900,.5,.2)}
-function fim(motivo){jogando=false;som(220,.25,.7,'sawtooth',.15);const falta=rec-pontos,novo=falta<0;if(novo){rec=pontos;try{localStorage.setItem('toupeira',rec)}catch(e){}}
+function fim(motivo){trilha.pause();jogando=false;som(220,.25,.7,'sawtooth',.15);const falta=rec-pontos,novo=falta<0;if(novo){rec=pontos;try{localStorage.setItem('toupeira',rec)}catch(e){}}
 if(diario)D.recDia=Math.max(D.recDia,pontos);salvar();menu();$('t').textContent=novo?'Recorde!':motivo;
 $('m').textContent=`${fundo-2} m · ${pontos} pontos · +${colhidos} 💎. `+(diario?`Melhor de hoje: ${D.recDia}.`:novo?'Novo recorde!':`Faltaram ${falta} para o recorde.`);$('b').textContent='De novo';$('b').onclick=()=>iniciar(diario)}
 function botoes(lista){const e=$('extra');e.innerHTML='';for(const[t,f,off]of lista){const q=document.createElement('button');q.textContent=t;q.disabled=!!off;q.onclick=f;e.appendChild(q)}}
 function tela(t,m,b,f,lista){$('t').textContent=t;$('m').textContent=m;$('b').textContent=b;$('b').onclick=f;botoes(lista);$('tela').hidden=false}
-function menu(){jogando=pausado=false;const[a,b,c2]=metas();tela('Toupeira Turbo',`💎 ${D.cr} · Recorde ${rec}. Missões: ${D.prog[0]}/${a} cristais, ${D.prog[1]}/${b} minhocas, chegar a ${c2} m.`,'Cavar!',()=>iniciar(false),[['Desafio do dia',()=>iniciar(true)],['Loja',loja],['Toupeiras',skins],['Álbum de fósseis',album],['Como jogar',ajuda]])}
+function menu(){trilha.pause();jogando=pausado=false;const[a,b,c2]=metas();tela('Toupeira Turbo',`💎 ${D.cr} · Recorde ${rec}. Missões: ${D.prog[0]}/${a} cristais, ${D.prog[1]}/${b} minhocas, chegar a ${c2} m.`,'Cavar!',()=>iniciar(false),[['Desafio do dia',()=>iniciar(true)],['Loja',loja],['Toupeiras',skins],['Álbum de fósseis',album],['Como jogar',ajuda]])}
 function loja(){tela('Loja','Você tem '+D.cr+' 💎','Voltar',menu,UP.map(([n,c2],i)=>{const v=c2[D.up[i]];return[n+' '+D.up[i]+'/'+c2.length+(v?' · '+v+' 💎':' · máximo'),()=>{D.cr-=v;D.up[i]++;salvar();loja()},!v||D.cr<v]}))}
 function skins(){tela('Toupeiras','Você tem '+D.cr+' 💎','Voltar',menu,SKINS.map(([n,v,,h],i)=>{const tem=D.tem.includes(i);return[n+' · '+h+(i===D.skin?' ✓':tem?'':v<0?' · complete o álbum':' · '+v+' 💎'),()=>{if(!tem){D.cr-=v;D.tem.push(i)}D.skin=i;salvar();skins()},!tem&&(v<0||D.cr<v)]}))}
 function album(){tela('Álbum de fósseis',DINOS.map((n,i)=>n+': '+Math.max(0,Math.min(3,D.foss-i*3))+'/3').join(' · ')+'. Complete os três para liberar a toupeira Fóssil.','Voltar',menu,[])}
 function ajuda(){tela('Como jogar','Segure um botão ou deslize o dedo para cavar. 🪱 dá energia, 💎 compra melhorias, 🧨 explode. Pedra sem apoio cai. 🔩 broca fura pedra, ⛑️ aguenta uma pedrada, 🧲 puxa cristais, 🎁 é baú. Lava e larvas tiram energia. A cada 100 m vem o Minhocão: bata nele 4 vezes. No gelo você desliza, flechas atiram em linha reta, portas pedem 🔑, gás envenena e blocos rachados desmoronam. 🦴 vai para o álbum. 💣 (ou B) planta uma bomba por 5 💎.','Voltar',menu,[])}
-function pausar(){if(!jogando)return;pausado=!pausado;if(pausado)tela('Pausa','A toupeira está descansando.','Continuar',pausar,[['Sair',()=>{salvar();menu()}]]);else $('tela').hidden=true}
+function pausar(){if(!jogando)return;pausado=!pausado;if(pausado){trilha.pause();tela('Pausa','A toupeira está descansando.','Continuar',pausar,[['Sair',()=>{salvar();menu()}]]);}else{if(!mudo)trilha.play().catch(()=>{});$('tela').hidden=true}}
 function atualiza(dt){
 energia-=dt*Math.min(9,3.5+fundo*.04)*(D.skin===3?.75:1);broca-=dt;ima-=dt;
 for(const b of bombas)if((b.t-=dt)<=0){linha(b.l)[b.c].t='D';pegar(b.c,b.l)}
@@ -133,9 +134,9 @@ const TEMAS=[
 {bpm:120,tom:220,ac:[0,-4,-2,0],m:'0..3.5.7...5.3..0..3.7.10...7...',onda:'triangle'},
 {bpm:108,tom:294,ac:[0,3,-2,-5],m:'12...7...10...3.5...8...7.......',onda:'sine'},
 {bpm:148,tom:196,ac:[0,1,0,-2],m:'0.0.3.0.6.5.3...0.0.7.0.8.7.3.1.',onda:'sawtooth'}];
-let relogio=0,passo=0;
+let relogio=0,passo=0,trilha=$('trilha');
 function tocar(f,q,dur,onda,vol,fim=1){const o=ac.createOscillator(),a=ac.createGain();o.type=onda;o.frequency.setValueAtTime(f,q);o.frequency.exponentialRampToValueAtTime(f*fim,q+dur);a.gain.setValueAtTime(vol,q);a.gain.exponentialRampToValueAtTime(.001,q+dur);o.connect(a);a.connect(ac.destination);o.start(q);o.stop(q+dur)}
-function musica(){if(!ac||mudo||pausado)return;const agora=ac.currentTime;if(relogio<agora)relogio=agora+.05;
+function musica(){if(!ac||mudo||pausado||!trilha.paused)return;const agora=ac.currentTime;if(relogio<agora)relogio=agora+.05;
 while(relogio<agora+.2){const T0=TEMAS[jogando?Math.floor(s.l/40)%4:0],k=passo%32,base=T0.tom*2**(T0.ac[Math.floor(passo/32)%4]/12),passoT=60/T0.bpm/(chefe?2.5:2);
 const n=T0.m.slice(k).match(/^\d+/);if(n&&(k===0||!/\d/.test(T0.m[k-1])))tocar(base*2**(+n[0]/12),relogio,passoT*1.7,T0.onda,T0.onda==='sine'?.07:.035);
 if(k%4===0)tocar(base/2,relogio,passoT*1.8,'triangle',.09);if(k%4===2)tocar(base*.75,relogio,passoT,'triangle',.06);
@@ -222,7 +223,7 @@ c.onpointermove=e=>{if(!toque)return;const a=e.clientX-toque[0],b=e.clientY-toqu
 c.onpointerup=c.onpointercancel=()=>toque=null;addEventListener('pointerup',()=>{toque=null;parar()});
 onkeydown=e=>{const key=e.key.toLowerCase();if(key==='b')plantar();if(key==='p'||key==='escape')return pausar();const k={ArrowLeft:'e',a:'e',ArrowDown:'d',s:'d',ArrowRight:'r',d:'r'}[e.key]||{a:'e',s:'d',d:'r'}[key];if(k&&jogando){e.preventDefault();mover(...DIR[k])}};
 document.addEventListener('visibilitychange',()=>{parar();if(document.hidden&&!pausado)pausar()});
-$('bo').onclick=plantar;$('pa').onclick=pausar;$('so').onclick=()=>{mudo=!mudo;$('so').style.opacity=mudo?.4:1;$('so').textContent=mudo?'×':'♪';$('so').setAttribute('aria-label',mudo?'Ativar som':'Desativar som')};
+$('bo').onclick=plantar;$('pa').onclick=pausar;$('so').onclick=()=>{mudo=!mudo;$('so').style.opacity=mudo?.4:1;$('so').textContent=mudo?'×':'♪';$('so').setAttribute('aria-label',mudo?'Ativar música':'Silenciar música');if(mudo)trilha.pause();else if(jogando&&!pausado)trilha.play().catch(()=>{})};
 linha(20);menu();requestAnimationFrame(quadro);
 </script>
 </body>
