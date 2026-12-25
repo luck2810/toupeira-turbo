@@ -167,13 +167,32 @@ circ(x,T*5.8,T*.9,T*.55,'#ffe66d55');circ(x,T*5.8,T*.9,T*.38,'#ffe66d');
 for(let i=0;i<3;i++){const a=((i*170+t/60)%(N*T+100))-50,b=T*(.5+i*.45);for(const[dx,r]of[[0,.25],[.3,.34],[.62,.22]])circ(x,a+dx*T,b,r*T,'#ffffffdd')}
 for(let i=0;i<5;i++)circ(x,i*T*1.7,T*3.6,T*1.15,i%2?'#3f9d52':'#52b865')}
 function toupeira(t){const m=(s.vc+.5)*T,n=(s.vl+.55)*T,d=s.lado,u=T/100,cava=golpe>0?Math.sin(golpe*60)*6:0;
+const pelo=SKINS[D.skin][2],roupa=D.skin===1?'#566a7e':D.skin===2?'#9c6d1b':'#2f6874';
 x.save();x.translate(m,n+Math.sin(t/250)*u*2);x.scale(u*d,u);
-circ(x,-18,34,11,'#e8a58c');circ(x,16,36,11,'#e8a58c');circ(x,0,2,39,'#5d3a2c');circ(x,-2,0,35,SKINS[D.skin][2]);circ(x,8,16,21,'#e6bc9c');
-circ(x,37,6+cava*.3,11,'#ff6f95');circ(x,34,2,4,'#ffd0dc');
-if(Math.sin(t/1100)>.98){x.fillStyle='#111';x.fillRect(6,-10,16,4)}else{circ(x,14,-9,7,'#111');circ(x,16,-11,2.5,'#fff')}
-x.strokeStyle='#fff8';x.lineWidth=2;x.beginPath();for(const k of[4,13,22]){x.moveTo(26,k-2);x.lineTo(50,k-8+(k-4))}x.stroke();
-circ(x,24+cava,27+cava,12,'#e8a58c');for(let i=0;i<3;i++)circ(x,31+cava+i*2,21+cava+i*7,3.5,'#fff');
-x.fillStyle=capacete?'#e2452f':'#ffb627';x.beginPath();x.arc(-2,-22,30,Math.PI,0);x.fill();x.fillStyle='#d98d00';x.fillRect(-34,-24,66,6);circ(x,18,-36,10,'#fff6b0');x.restore()}
+// Corpo arredondado com luz lateral para destacar a personagem da terra.
+const corpo=x.createRadialGradient(-12,-12,8,8,22,43);corpo.addColorStop(0,pelo);corpo.addColorStop(1,'#3b241e');
+x.fillStyle=corpo;x.beginPath();x.ellipse(0,18,34,40,0,0,Math.PI*2);x.fill();
+// Orelhas grandes e internas rosadas.
+circ(x,-25,-8,16,pelo);circ(x,25,-8,16,pelo);circ(x,-25,-8,9,'#e8a58c');circ(x,25,-8,9,'#e8a58c');
+// Jardineira e barriguinha.
+x.fillStyle=roupa;x.beginPath();x.roundRect(-25,22,50,30,12);x.fill();circ(x,5,22,24,'#e6bc9c');
+x.fillStyle='#c6f2ed';x.fillRect(-16,25,5,13);x.fillRect(13,25,5,13);circ(x,0,37,4,'#ffd45a');
+// Braços e patas com movimento de escavação.
+circ(x,-31,26+cava*.25,10,'#e8a58c');circ(x,29,28+cava*.25,10,'#e8a58c');
+x.strokeStyle='#fff9';x.lineWidth=2;x.beginPath();for(const k of[0,7,14]){x.moveTo(28+cava,23+k);x.lineTo(41+cava,19+k)}x.stroke();
+// Rosto, focinho, olhos brilhantes e nariz.
+circ(x,0,0,31,pelo);circ(x,8,16,20,'#e6bc9c');
+circ(x,13,-7,8,'#fff');circ(x,13,-7,4,'#222');circ(x,14,-8,1.5,'#fff');
+circ(x,-8,-7,8,'#fff');circ(x,-8,-7,4,'#222');circ(x,-7,-8,1.5,'#fff');
+circ(x,3,12,7,'#4b2028');circ(x,3,10,3,'#ff91a1');
+x.strokeStyle='#6e3540';x.lineWidth=2;x.beginPath();x.moveTo(3,16);x.quadraticCurveTo(0,22,-6,21);x.moveTo(3,16);x.quadraticCurveTo(7,22,13,20);x.stroke();
+// Bigodes e dentes dão personalidade sem esconder o rosto.
+x.strokeStyle='#fff9';x.lineWidth=1.5;x.beginPath();for(const k of[-1,1]){x.moveTo(0,17);x.lineTo( k*30,12);x.moveTo(0,19);x.lineTo(k*32,22);x.moveTo(0,20);x.lineTo(k*27,29)}x.stroke();
+x.fillStyle='#fff';x.fillRect(1,21,5,5);
+// Capacete, preservando a habilidade que já existia.
+x.fillStyle=capacete?'#e2452f':'#ffb627';x.beginPath();x.arc(-2,-25,29,Math.PI,0);x.lineTo(29,-22);x.lineTo(-32,-22);x.closePath();x.fill();x.fillStyle=capacete?'#ff806e':'#ffe07a';x.fillRect(-28,-25,58,5);circ(x,17,-37,9,'#fff6b0');
+if(D.skin===1){x.strokeStyle='#dbe8f5';x.lineWidth=3;x.beginPath();x.moveTo(-20,-32);x.lineTo(15,-40);x.stroke()}
+x.restore()}
 function quadro(t){const dt=Math.min(.033,(t-antes)/1000||0);antes=t;musica();if(jogando&&!pausado)atualiza(dt);golpe-=dt;
 s.vc+=(s.c-s.vc)*Math.min(1,dt*22);s.vl+=(s.l-s.vl)*Math.min(1,dt*22);cam+=(s.vl-3-cam)*Math.min(1,dt*10);
 const ox=(W-N*T)/2;x.fillStyle='#0d0603';x.fillRect(0,0,W,H);x.save();
